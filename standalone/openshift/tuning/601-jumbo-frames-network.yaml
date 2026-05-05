@@ -1,0 +1,15 @@
+---
+# Ensure this is applied *after* nodes have had their interface MTUs increased to handle the requested values here
+# Applying before that will cause nodes to not start their network
+apiVersion: operator.openshift.io/v1
+kind: Network
+metadata:
+  name: cluster
+spec:
+  migration:
+    mtu:
+      machine:
+        to: 9000
+      network:
+        from: 1400
+        to: 8900

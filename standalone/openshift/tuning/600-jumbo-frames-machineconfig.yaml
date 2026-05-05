@@ -1,0 +1,20 @@
+---
+# This can be repeated per interface to configure for jumbo frames
+# This example sets interface eth0 to MTU 9000
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: master
+  name: 99-jumbo-frames-interface-eth0
+spec:
+  config:
+    ignition:
+      version: 3.4.0
+    storage:
+      files:
+        - contents:
+            compression: ""
+            source: data:,%5Bconnection-eth0-mtu%5D%0Amatch-device%3Dinterface-name%3Aeth0%0Aethernet.mtu%3D9000
+          mode: 384
+          path: /etc/NetworkManager/conf.d/99-eth0-mtu.conf
