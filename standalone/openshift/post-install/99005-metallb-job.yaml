@@ -1,0 +1,38 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install-metallb
+  namespace: post-install
+spec:
+  template:
+    spec:
+      serviceAccountName: post-install-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: installer
+        image: registry.redhat.io/openshift4/ose-cli:latest
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -e
+
+          echo "Waiting for CRDs to be available..."
+
+          for crd in metallbs.metallb.io ipaddresspools.metallb.io l2advertisements.metallb.io; do
+            echo "Checking $crd..."
+            until oc get crd $crd >/dev/null 2>&1; do
+              echo "Waiting for CRD $crd to be registered by the Operator..."
+              sleep 15
+            done
+          done
+
+          echo "MetalLB CRDs found, preparing MetalLB objects..."
+          cat <<EOF > /tmp/metallb.yaml
+          ---
+          apiVersion: metallb.io/v1beta1
+          kind: MetalLB
+          metadata:
+            name: metallb
+            namespace: metallb-system

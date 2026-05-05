@@ -1,0 +1,44 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install-nmstate
+  namespace: post-install
+spec:
+  template:
+    spec:
+      serviceAccountName: post-install-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: installer
+        image: registry.redhat.io/openshift4/ose-cli:latest
+        command:
+        - /bin/bash
+        - -c
+        - |
+          #!/bin/bash
+          set -e
+
+          echo "Waiting for NMstate CRD to be available..."
+          timeout=7200
+          interval=10
+          elapsed=0
+
+          while ! oc get crd nmstates.nmstate.io > /dev/null 2>&1; do
+            if [ $elapsed -ge $timeout ]; then
+              echo "Timed out waiting for NMstate CRD."
+              exit 1
+            fi
+            echo "CRD not found yet. Waiting ${interval}s..."
+            sleep $interval
+            elapsed=$((elapsed + interval))
+          done
+
+          echo "NMstate CRD found, applying NMstate..."
+          sleep 10
+          cat <<EOF | oc apply -f -
+          ---
+          apiVersion: nmstate.io/v1
+          kind: NMState
+          metadata:
+            name: nmstate

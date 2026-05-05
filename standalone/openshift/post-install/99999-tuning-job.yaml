@@ -1,0 +1,102 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: apply-tuning-and-storage
+  namespace: post-install
+spec:
+  backoffLimit: 25
+  template:
+    spec:
+      serviceAccountName: post-install-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: apply-manifests
+        image: registry.redhat.io/openshift4/ose-cli:latest
+        command:
+        - /bin/bash
+        - -c
+        - |
+          # Function to check if all Cluster Operators have settled
+          wait_for_operators() {
+            while true; do
+              # 1. Check if API is up and operators exist
+              CO_COUNT=$(oc get clusteroperator -o name 2>/dev/null | wc -l)
+              CO_COUNT=$(echo $CO_COUNT | xargs)
+              
+              if [ "$CO_COUNT" -eq 0 ]; then
+                echo "API server is down or unreachable. Waiting 15s..."
+                sleep 15
+                continue
+              fi
+
+              # 2. Count the number of operators in undesirable states
+              UNAVAILABLE=$(oc get clusteroperator -o jsonpath='{.items[*].status.conditions[?(@.type=="Available")].status}' 2>/dev/null | grep -o "False" | wc -l)
+              PROGRESSING=$(oc get clusteroperator -o jsonpath='{.items[*].status.conditions[?(@.type=="Progressing")].status}' 2>/dev/null | grep -o "True" | wc -l)
+              DEGRADED=$(oc get clusteroperator -o jsonpath='{.items[*].status.conditions[?(@.type=="Degraded")].status}' 2>/dev/null | grep -o "True" | wc -l)
+              
+              # Trim whitespace
+              UNAVAILABLE=$(echo $UNAVAILABLE | xargs)
+              PROGRESSING=$(echo $PROGRESSING | xargs)
+              DEGRADED=$(echo $DEGRADED | xargs)
+
+              if [ "$UNAVAILABLE" -eq 0 ] && [ "$PROGRESSING" -eq 0 ] && [ "$DEGRADED" -eq 0 ]; then
+                echo "All $CO_COUNT Cluster Operators are settled (Available=True, Progressing=False, Degraded=False)."
+                break
+              fi
+              
+              echo "Operators not yet settled -> Unavailable: $UNAVAILABLE | Progressing: $PROGRESSING | Degraded: $DEGRADED. Waiting 15s..."
+              sleep 15
+            done
+          }
+
+          echo "Waiting for initial Cluster Operator stabilization..."
+          wait_for_operators
+          
+          echo "Preparing PerformanceProfile manifest..."
+          cat <<EOF > /tmp/tuning.yaml
+          ---
+          apiVersion: performance.openshift.io/v2
+          kind: PerformanceProfile
+          metadata:
+            name: masters-performanceprofile
+            annotations:
+              kubeletconfig.experimental: |
+                {"podsPerCore": 0, "maxPods": 500, "systemReserved": {"memory": "2Gi"}}
+          spec:
+            cpu:
+              isolated: "5-15"
+              reserved: "0-5"
+            machineConfigPoolSelector:
+              pools.operator.machineconfiguration.openshift.io/master: ""
+            nodeSelector:
+              node-role.kubernetes.io/master: ''
+            numa:
+              topologyPolicy: "restricted"
+            realTimeKernel:
+              enabled: false
+            workloadHints:
+              realTime: false
+              highPowerConsumption: false
+              perPodPowerManagement: false
+          ---
+          apiVersion: machineconfiguration.openshift.io/v1
+          kind: KubeletConfig
+          metadata:
+            name: 09-arbiter-kubeletconfig
+          spec:
+            machineConfigPoolSelector:
+              matchLabels:
+                pools.operator.machineconfiguration.openshift.io/arbiter: ""
+            kubeletConfig:
+              systemReserved:
+                memory: 2Gi
+          EOF
+
+          echo "Applying tuning..."
+          # 3. Retry loop for the apply command in case API drops right at this moment
+          while ! oc apply -f /tmp/tuning.yaml; do
+            echo "Failed to apply tuning (API might be temporarily down). Retrying in 15s..."
+            sleep 15
+          done
+          echo "Tuning applied successfully."
