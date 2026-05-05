@@ -1,0 +1,43 @@
+---
+# Example of how to create partitions on first boot of node
+# This partitions the specified disk, and adds a systemd unit to wipe any lingering filesystems
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: arbiter
+  name: 99-arbiter-disk-partitioning
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+      disks:
+        - device: /dev/disk/by-id/coreos-boot-disk
+          partitions:
+            - label: root
+              number: 4
+              resize: true
+              sizeMiB: 204800
+            - label: px-metadata
+              number: 5
+              sizeMiB: 65536
+              wipePartitionEntry: true
+    systemd:
+      units:
+        - contents: |-
+            [Unit]
+            Description=Wipe filesystem signatures on raw partitions
+            Before=kubelet.service
+            ConditionPathExists=!/var/lib/px-raw-partitions-wiped.stamp
+
+            [Service]
+            Type=oneshot
+            ExecStart=-/usr/sbin/wipefs -af /dev/disk/by-partlabel/px-metadata
+            ExecStartPost=/bin/touch /var/lib/px-raw-partitions-wiped.stamp
+            RemainAfterExit=yes
+
+            [Install]
+            WantedBy=multi-user.target
+          enabled: true
+          name: wipe-raw-partitions.service

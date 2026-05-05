@@ -1,0 +1,44 @@
+---
+# Example of how to create partitions on first boot of node
+# This partitions the specified disk, and adds a systemd unit to wipe any lingering filesystems
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: master
+  name: 99-controlplane-disk-partitioning
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+      disks:
+        - device: /dev/vdb
+          partitions:
+            - label: px-metadata
+              number: 1
+              sizeMiB: 65536
+              wipePartitionEntry: true
+            - label: px-data
+              number: 2
+              wipePartitionEntry: true
+          wipeTable: true
+    systemd:
+      units:
+        - contents: |-
+            [Unit]
+            Description=Wipe filesystem signatures on raw partitions
+            Before=kubelet.service
+            ConditionPathExists=!/var/lib/px-raw-partitions-wiped.stamp
+
+            [Service]
+            Type=oneshot
+            ExecStart=-/usr/sbin/wipefs -af /dev/disk/by-partlabel/px-metadata
+            ExecStart=-/usr/sbin/wipefs -af /dev/disk/by-partlabel/px-data
+            ExecStartPost=/bin/touch /var/lib/px-raw-partitions-wiped.stamp
+            RemainAfterExit=yes
+
+            [Install]
+            WantedBy=multi-user.target
+          enabled: true
+          name: wipe-raw-partitions.service
