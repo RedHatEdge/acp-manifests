@@ -1,0 +1,15 @@
+---
+# Example for adding kernel arguments to an arbiter node
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: arbiter
+  name: 99-arbiter-kernel-arguments
+spec:
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+  kernelArguments:
+    - console=ttyS0,115200n8
