@@ -1,0 +1,31 @@
+---
+# Performance profile that does the following:
+# 1. Pin the control plane pods to a set of cores - this help protects the control plane functionality
+# 2. Adjust the KubeletConfig for more pods/node and more reserved memory for stability
+# This is intended for compact clusters on reasonably powerful hardware, it is not needed on clusters with separate control plane/worker nodes
+# kubeletconfig.experimental is used as PerformanceProfiles override KubeletConfigs
+# DO NOT APPLY DURING INSTALL DUE TO A BUG IN THE NodeTuning Operator - Use a job to apply after install finishes
+# See: standalone/openshift/post-install/9999-apply-tuning.yaml for an example
+apiVersion: performance.openshift.io/v2
+kind: PerformanceProfile
+metadata:
+  name: controlplane-performanceprofile
+  annotations:
+    kubeletconfig.experimental: |
+      {"podsPerCore": 0, "maxPods": 500, "systemReserved": {"memory": "2Gi"}}
+spec:
+  cpu:
+    isolated: "5-15"
+    reserved: "0-4"
+  machineConfigPoolSelector:
+    pools.operator.machineconfiguration.openshift.io/master: ""
+  nodeSelector:
+    node-role.kubernetes.io/master: ''
+  numa:
+    topologyPolicy: "restricted"
+  realTimeKernel:
+    enabled: false
+  workloadHints:
+    realTime: false
+    highPowerConsumption: false
+    perPodPowerManagement: false

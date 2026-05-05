@@ -1,0 +1,13 @@
+---
+# Increases the kubelet reserved memory for increased stability
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: 401-arbiter-kubeletconfig
+spec:
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/arbiter: ""
+  kubeletConfig:
+    systemReserved:
+      memory: 2Gi
