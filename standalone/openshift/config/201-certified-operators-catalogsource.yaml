@@ -1,0 +1,14 @@
+---
+# If using certified operators and a mirror registry, create a catalog source pointed at the mirror registry
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  annotations:
+    createdBy: oc-mirror v2
+  name: mirror-certified-operator-index-v4-20
+  namespace: openshift-marketplace
+spec:
+  image: mirror-registry.company.com/redhat/certified-operator-index:v4.20
+  sourceType: grpc
+  displayName: Mirrored Certified Operators
+  publisher: Red Hat
