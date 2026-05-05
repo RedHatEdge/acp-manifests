@@ -1,0 +1,9 @@
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: lvms-operatorgroup
+  namespace: openshift-lvms-storage
+spec:
+  targetNamespaces:
+    - openshift-lvms-storage
