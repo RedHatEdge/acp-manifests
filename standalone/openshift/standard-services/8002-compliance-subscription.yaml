@@ -1,0 +1,15 @@
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: compliance-operator
+  namespace: openshift-compliance
+spec:
+  name: compliance-operator
+  channel: stable
+  # If using a mirror regsitry, change the source to match the mirrored CatalogSource:
+  # source: mirror-redhat-operator-index-v4-20
+  # If not using a mirror-registry, use the default source
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
