@@ -1,0 +1,16 @@
+---
+# Tune the monitoring operator to not retain data for more than 24 hours
+# In addition, disable alert manager and the telemeter client
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+data:
+  config.yaml: |
+    alertmanagerMain:
+      enabled: false
+    telemeterClient:
+      enabled: false
+    prometheusK8s:
+        retention: 24h
