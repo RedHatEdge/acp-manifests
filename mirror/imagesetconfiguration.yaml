@@ -49,9 +49,6 @@ mirror:
         - name: kubernetes-nmstate-operator
           channels:
             - name: stable
-        - name: openshift-gitops-operator
-          channels:
-            - name: latest
         - name: ansible-automation-platform-operator
           channels:
             - name: stable-2.6
