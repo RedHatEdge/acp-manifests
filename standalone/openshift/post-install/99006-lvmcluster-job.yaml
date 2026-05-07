@@ -1,0 +1,50 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install-lvmcluster
+  namespace: post-install
+spec:
+  template:
+    spec:
+      serviceAccountName: post-install-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: installer
+        image: registry.redhat.io/openshift4/ose-cli:latest
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -e
+
+          echo "Waiting for CRDs to be available..."
+
+          for crd in lvmcluster.lvm.topolvm.io; do
+            echo "Checking $crd..."
+            until oc get crd $crd >/dev/null 2>&1; do
+              echo "Waiting for CRD $crd to be registered by the Operator..."
+              sleep 15
+            done
+          done
+
+          echo "LVMCluster CRDs found, preparing LVMCluster objects..."
+          cat <<EOF | oc apply -f
+          ---
+          apiVersion: lvm.topolvm.io/v1alpha1
+          kind: LVMCluster
+          metadata:
+            name: local-lvm-storage
+            namespace: openshift-lvms-storage
+          spec:
+            storage:
+              deviceClasses:
+                - name: vg1
+                  deviceSelector:
+                    paths:
+                      - /dev/vdb
+                  thinPoolConfig:
+                    name: thin-pool-1
+                    sizePercent: 90
+                    overprovisionRatio: 10
+          EOF
