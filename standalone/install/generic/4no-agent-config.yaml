@@ -1,0 +1,139 @@
+---
+apiVersion: v1beta1
+kind: AgentConfig
+metadata:
+  name: acp
+rendezvousIP: 192.168.100.10
+hosts:
+  - hostname: node0
+    role: master
+    interfaces:
+      - name: enp1s0
+        macAddress: 00:11:22:33:44:55
+    rootDeviceHints:
+      # If possible, use WWN
+      # wwn: eui.00000000000000000026b7686f39b445
+      # deviceName or deviceSerial can also be used
+      deviceName: /dev/vda
+    networkConfig:
+      interfaces:
+      - name: enp1s0
+        type: ethernet
+        state: up
+        mac-address: 00:11:22:33:44:55
+        ipv4:
+          enabled: true
+          address:
+            - ip: 192.168.100.10
+              prefix-length: 24
+          dhcp: false
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: enp1s0
+            table-id: 254
+  - hostname: node1
+    role: master
+    interfaces:
+      - name: enp1s0
+        macAddress: 00:11:22:33:44:66
+    rootDeviceHints:
+      # If possible, use WWN
+      # wwn: eui.00000000000000000026b7686f39b445
+      # deviceName or deviceSerial can also be used
+      deviceName: /dev/vda
+    networkConfig:
+      interfaces:
+      - name: enp1s0
+        type: ethernet
+        state: up
+        mac-address: 00:11:22:33:44:66
+        ipv4:
+          enabled: true
+          address:
+            - ip: 192.168.100.11
+              prefix-length: 24
+          dhcp: false
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: enp1s0
+            table-id: 254
+  - hostname: node2
+    role: master
+    interfaces:
+      - name: enp1s0
+        macAddress: 00:11:22:33:44:77
+    rootDeviceHints:
+      # If possible, use WWN
+      # wwn: eui.00000000000000000026b7686f39b445
+      # deviceName or deviceSerial can also be used
+      deviceName: /dev/vda
+    networkConfig:
+      interfaces:
+      - name: enp1s0
+        type: ethernet
+        state: up
+        mac-address: 00:11:22:33:44:77
+        ipv4:
+          enabled: true
+          address:
+            - ip: 192.168.100.12
+              prefix-length: 24
+          dhcp: false
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: enp1s0
+            table-id: 254
+  - hostname: node3
+    role: master
+    interfaces:
+      - name: enp1s0
+        macAddress: 00:11:22:33:44:88
+    rootDeviceHints:
+      # If possible, use WWN
+      # wwn: eui.00000000000000000026b7686f39b445
+      # deviceName or deviceSerial can also be used
+      deviceName: /dev/vda
+    networkConfig:
+      interfaces:
+      - name: enp1s0
+        type: ethernet
+        state: up
+        mac-address: 00:11:22:33:44:88
+        ipv4:
+          enabled: true
+          address:
+            - ip: 192.168.100.13
+              prefix-length: 24
+          dhcp: false
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: enp1s0
+            table-id: 254
