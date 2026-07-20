@@ -1,0 +1,16 @@
+---
+# Example for adding kernel arguments to control plane nodes
+# Needed for SNUC hardware for the serial-over-lan console to work
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: master
+  name: 99-controlplane-kernel-arguments
+spec:
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+  kernelArguments:
+    - console=ttyS0,115200n8
