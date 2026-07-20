@@ -1,0 +1,367 @@
+---
+apiVersion: v1alpha1
+kind: AgentConfig
+metadata:
+  name: acp
+rendezvousIP: 192.168.100.10
+hosts:
+  - hostname: blade1
+    interfaces:
+      - name: eno1
+        macAddress: f8:14:dd:72:91:3a
+      - name: eno2
+        macAddress: f8:14:dd:72:91:3b
+    rootDeviceHints:
+      # If using MSTOR-RAID as the boot disk, use the serial number
+      # This is the serial number from within the OS, not from intersight
+      serialNumber: 9da21be9f2f20010
+    networkConfig:
+      # MAC addresses are available in intersight
+      # Server > Inventory > Network Adapters > Adapter LOM-NIC-1 > Interfaces
+      # The backplane operates in active-backup mode
+      interfaces:
+        - name: eno1
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3a
+          ipv4:
+            enabled: false
+        - name: eno2
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3b
+          ipv4:
+            enabled: false
+        - name: bond0
+          type: bond
+          state: up
+          mtu: 9000
+          link-aggregation:
+            mode: active-backup
+            options:
+              primary: eno1
+              miimon: "100"
+              primary_reselect: always
+            port:
+              - eno1
+              - eno2
+          ipv4:
+            enabled: false
+          ipv6:
+            enabled: false
+        - name: bond0.1621
+          type: vlan
+          state: up
+          mtu: 9000
+          vlan:
+            base-iface: bond0
+            id: 1621
+          ipv4:
+            address:
+              - ip: 192.168.100.10
+                prefix-length: 24
+            dhcp: false
+            enabled: true
+          ipv6:
+            enabled: false
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: bond0.1621
+            table-id: 254
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+  - hostname: blade2
+    interfaces:
+      - name: eno1
+        macAddress: f8:14:dd:72:91:3c
+      - name: eno2
+        macAddress: f8:14:dd:72:91:3d
+    rootDeviceHints:
+      # If using MSTOR-RAID as the boot disk, use the serial number
+      # This is the serial number from within the OS, not from intersight
+      serialNumber: 9da21be9f2f20011
+    networkConfig:
+      # MAC addresses are available in intersight
+      # Server > Inventory > Network Adapters > Adapter LOM-NIC-1 > Interfaces
+      # The backplane operates in active-backup mode
+      interfaces:
+        - name: eno1
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3c
+          ipv4:
+            enabled: false
+        - name: eno2
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3d
+          ipv4:
+            enabled: false
+        - name: bond0
+          type: bond
+          state: up
+          mtu: 9000
+          link-aggregation:
+            mode: active-backup
+            options:
+              primary: eno1
+              miimon: "100"
+              primary_reselect: always
+            port:
+              - eno1
+              - eno2
+          ipv4:
+            enabled: false
+          ipv6:
+            enabled: false
+        - name: bond0.1621
+          type: vlan
+          state: up
+          mtu: 9000
+          vlan:
+            base-iface: bond0
+            id: 1621
+          ipv4:
+            address:
+              - ip: 192.168.100.11
+                prefix-length: 24
+            dhcp: false
+            enabled: true
+          ipv6:
+            enabled: false
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: bond0.1621
+            table-id: 254
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+  - hostname: blade3
+    interfaces:
+      - name: eno1
+        macAddress: f8:14:dd:72:91:3e
+      - name: eno2
+        macAddress: f8:14:dd:72:91:3f
+    rootDeviceHints:
+      # If using MSTOR-RAID as the boot disk, use the serial number
+      # This is the serial number from within the OS, not from intersight
+      serialNumber: 9da21be9f2f20012
+    networkConfig:
+      # MAC addresses are available in intersight
+      # Server > Inventory > Network Adapters > Adapter LOM-NIC-1 > Interfaces
+      # The backplane operates in active-backup mode
+      interfaces:
+        - name: eno1
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3e
+          ipv4:
+            enabled: false
+        - name: eno2
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:3f
+          ipv4:
+            enabled: false
+        - name: bond0
+          type: bond
+          state: up
+          mtu: 9000
+          link-aggregation:
+            mode: active-backup
+            options:
+              primary: eno1
+              miimon: "100"
+              primary_reselect: always
+            port:
+              - eno1
+              - eno2
+          ipv4:
+            enabled: false
+          ipv6:
+            enabled: false
+        - name: bond0.1621
+          type: vlan
+          state: up
+          mtu: 9000
+          vlan:
+            base-iface: bond0
+            id: 1621
+          ipv4:
+            address:
+              - ip: 192.168.100.12
+                prefix-length: 24
+            dhcp: false
+            enabled: true
+          ipv6:
+            enabled: false
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: bond0.1621
+            table-id: 254
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+  - hostname: blade4
+    interfaces:
+      - name: eno1
+        macAddress: f8:14:dd:72:91:40
+      - name: eno2
+        macAddress: f8:14:dd:72:91:41
+    rootDeviceHints:
+      # If using MSTOR-RAID as the boot disk, use the serial number
+      # This is the serial number from within the OS, not from intersight
+      serialNumber: 9da21be9f2f20013
+    networkConfig:
+      # MAC addresses are available in intersight
+      # Server > Inventory > Network Adapters > Adapter LOM-NIC-1 > Interfaces
+      # The backplane operates in active-backup mode
+      interfaces:
+        - name: eno1
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:40
+          ipv4:
+            enabled: false
+        - name: eno2
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:41
+          ipv4:
+            enabled: false
+        - name: bond0
+          type: bond
+          state: up
+          mtu: 9000
+          link-aggregation:
+            mode: active-backup
+            options:
+              primary: eno1
+              miimon: "100"
+              primary_reselect: always
+            port:
+              - eno1
+              - eno2
+          ipv4:
+            enabled: false
+          ipv6:
+            enabled: false
+        - name: bond0.1621
+          type: vlan
+          state: up
+          mtu: 9000
+          vlan:
+            base-iface: bond0
+            id: 1621
+          ipv4:
+            address:
+              - ip: 192.168.100.13
+                prefix-length: 24
+            dhcp: false
+            enabled: true
+          ipv6:
+            enabled: false
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: bond0.1621
+            table-id: 254
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
+  - hostname: blade4
+    interfaces:
+      - name: eno1
+        macAddress: f8:14:dd:72:91:42
+      - name: eno2
+        macAddress: f8:14:dd:72:91:43
+    rootDeviceHints:
+      # If using MSTOR-RAID as the boot disk, use the serial number
+      # This is the serial number from within the OS, not from intersight
+      serialNumber: 9da21be9f2f20014
+    networkConfig:
+      # MAC addresses are available in intersight
+      # Server > Inventory > Network Adapters > Adapter LOM-NIC-1 > Interfaces
+      # The backplane operates in active-backup mode
+      interfaces:
+        - name: eno1
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:42
+          ipv4:
+            enabled: false
+        - name: eno2
+          type: ethernet
+          state: up
+          mtu: 9000
+          mac-address: f8:14:dd:72:91:43
+          ipv4:
+            enabled: false
+        - name: bond0
+          type: bond
+          state: up
+          mtu: 9000
+          link-aggregation:
+            mode: active-backup
+            options:
+              primary: eno1
+              miimon: "100"
+              primary_reselect: always
+            port:
+              - eno1
+              - eno2
+          ipv4:
+            enabled: false
+          ipv6:
+            enabled: false
+        - name: bond0.1621
+          type: vlan
+          state: up
+          mtu: 9000
+          vlan:
+            base-iface: bond0
+            id: 1621
+          ipv4:
+            address:
+              - ip: 192.168.100.14
+                prefix-length: 24
+            dhcp: false
+            enabled: true
+          ipv6:
+            enabled: false
+      routes:
+        config:
+          - destination: 0.0.0.0/0
+            next-hop-address: 192.168.100.1
+            next-hop-interface: bond0.1621
+            table-id: 254
+      dns-resolver:
+        config:
+          server:
+            - 8.8.8.8
+            - 8.8.4.4
