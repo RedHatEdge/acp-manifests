@@ -5,7 +5,7 @@ metadata:
   name: k8s-triliovault
   namespace: trilio-system
 spec:
-  channel: lts-4.0
+  channel: "5.4.x"
   name: k8s-triliovault
   # If using a mirror registry, change the source to match the mirrored CatalogSource:
   # source: mirror-certified-operator-index-v4-22

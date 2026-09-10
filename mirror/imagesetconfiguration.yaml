@@ -79,5 +79,6 @@ mirror:
     - catalog: registry.redhat.io/redhat/certified-operator-index:v4.22
       packages:
         - name: k8s-triliovault
+          defaultChannel: 5.4.x
           channels:
-            - name: lts-4.0
+            - name: 5.4.x

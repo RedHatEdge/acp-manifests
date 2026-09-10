@@ -39,7 +39,7 @@ spec:
             labels:
               triliovault.trilio.io/instance: triliovault-manager
           spec:
-            trilioVaultAppVersion: 4.0.0
+            trilioVaultAppVersion: 5.4.0
             applicationScope: Cluster
             ingressConfig:
               ingressClass: openshift-default
