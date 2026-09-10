@@ -1,0 +1,51 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install-workload-data-protection
+  namespace: post-install
+spec:
+  template:
+    spec:
+      serviceAccountName: post-install-sa
+      restartPolicy: OnFailure
+      containers:
+      - name: installer
+        image: registry.redhat.io/openshift4/ose-cli:latest
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -e
+
+          echo "Waiting for CRDs to be available..."
+
+          for crd in triliovaultmanagers.triliovault.trilio.io targets.triliovault.trilio.io policies.triliovault.trilio.io backupplans.triliovault.trilio.io; do
+            echo "Checking $crd..."
+            until oc get crd $crd >/dev/null 2>&1; do
+              echo "Waiting for CRD $crd to be registered by the Operator..."
+              sleep 15
+            done
+          done
+
+          echo "Trilio CRDs found, creating TrilioVaultManager..."
+          cat <<EOF | oc apply -f -
+          ---
+          apiVersion: triliovault.trilio.io/v1
+          kind: TrilioVaultManager
+          metadata:
+            name: triliovault-manager
+            namespace: trilio-system
+            labels:
+              triliovault.trilio.io/instance: triliovault-manager
+          spec:
+            trilioVaultAppVersion: 4.0.0
+            applicationScope: Cluster
+            ingressConfig:
+              ingressClass: openshift-default
+            componentConfiguration:
+              ingress-controller:
+                enabled: true
+          EOF
+
+          echo "TrilioVaultManager created successfully."

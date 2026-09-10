@@ -1,0 +1,24 @@
+---
+# Example: Cluster-scoped backup plan protecting VMs across all namespaces
+# Requires applicationScope: Cluster in the TrilioVaultManager
+apiVersion: triliovault.trilio.io/v1
+kind: ClusterBackupPlan
+metadata:
+  name: production-vms-backup
+spec:
+  backupConfig:
+    target:
+      name: s3-backup-target
+      namespace: trilio-system
+    schedulePolicy:
+      fullBackupPolicy:
+        name: weekly-30day-retention
+        namespace: trilio-system
+    backupPlanComponent:
+      customSelector:
+        labelSelector:
+          - matchLabels:
+              workload-type: virtual-machine
+              environment: production
+    backupPlanFlags:
+      skipImageBackup: false

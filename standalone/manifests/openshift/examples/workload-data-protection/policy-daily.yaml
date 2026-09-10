@@ -1,0 +1,14 @@
+---
+# Example: Daily backup at 2:00 AM with 7-day retention
+apiVersion: triliovault.trilio.io/v1
+kind: Policy
+metadata:
+  name: daily-7day-retention
+  namespace: trilio-system
+spec:
+  type: Schedule
+  scheduleConfig:
+    schedule:
+      - "0 2 * * *"
+  cleanupConfig:
+    backupDays: 7

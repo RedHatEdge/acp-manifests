@@ -1,0 +1,29 @@
+---
+# Example: S3-compatible object store backup target
+# Update the url, bucketName, region, and credentialSecret to match your environment
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s3-backup-credentials
+  namespace: trilio-system
+type: Opaque
+stringData:
+  accessKey: "<your-access-key>"
+  secretKey: "<your-secret-key>"
+---
+apiVersion: triliovault.trilio.io/v1
+kind: Target
+metadata:
+  name: s3-backup-target
+  namespace: trilio-system
+spec:
+  type: ObjectStore
+  vendor: Other
+  objectStoreCredentials:
+    url: "https://s3.example.com"
+    bucketName: "acp-backups"
+    region: "us-east-1"
+    credentialSecret:
+      name: s3-backup-credentials
+      namespace: trilio-system
+  thresholdCapacity: 1000Gi

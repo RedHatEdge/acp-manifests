@@ -1,0 +1,14 @@
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: k8s-triliovault
+  namespace: trilio-system
+spec:
+  channel: lts-4.0
+  name: k8s-triliovault
+  # If using a mirror registry, change the source to match the mirrored CatalogSource:
+  # source: mirror-certified-operator-index-v4-22
+  # If not using a mirror registry, use the default source
+  source: certified-operators
+  sourceNamespace: openshift-marketplace

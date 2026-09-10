@@ -1,0 +1,13 @@
+---
+# Example: NFS backup target
+# Update the nfsExport to match your NFS server and path
+apiVersion: triliovault.trilio.io/v1
+kind: Target
+metadata:
+  name: nfs-backup-target
+  namespace: trilio-system
+spec:
+  type: NFS
+  nfsCredentials:
+    nfsExport: "nfs-server.example.com:/exports/backups"
+    nfsOptions: "nolock,nfsvers=4.1"
