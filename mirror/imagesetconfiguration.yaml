@@ -76,3 +76,8 @@ mirror:
         - name: sriov-network-operator
           channels:
             - name: stable
+    - catalog: registry.redhat.io/redhat/certified-operator-index:v4.22
+      packages:
+        - name: k8s-triliovault
+          channels:
+            - name: lts-4.0
